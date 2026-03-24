@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Typing Coliseum</title>
+</head>
+<body>
+<script>
+// document.body.innerHTML = "";
+document.body.style.margin = "0";
+document.body.style.height = "100vh";
+document.body.style.display = "flex";
+document.body.style.justifyContent = "center";
+document.body.style.alignItems = "center";
+document.body.style.background = "linear-gradient(135deg, #ffcc66, #ff9933)";
+
+var box = document.createElement("div");
+box.style.background = "#fff7e6";
+box.style.padding = "30px";
+box.style.borderRadius = "15px";
+box.style.boxShadow = "0 0 25px rgba(255,150,0,0.4)";
+box.style.textAlign = "center";
+box.style.width = "900px";
+box.style.display = "block";
+document.body.appendChild(box);
+
+var topLeftArea = document.createElement("div");
+topLeftArea.style.position = "fixed";
+topLeftArea.style.top = "10px";
+topLeftArea.style.left = "10px";
+topLeftArea.style.display = "flex";
+topLeftArea.style.flexDirection = "column";
+topLeftArea.style.gap = "8px";
+document.body.appendChild(topLeftArea);
+
+var enemySelectBtnTop = document.createElement("button");
+enemySelectBtnTop.textContent = "敵を選ぶ";
+enemySelectBtnTop.style.padding = "6px 12px";
+enemySelectBtnTop.style.fontSize = "14px";
+enemySelectBtnTop.style.background = "#ff9900";
+enemySelectBtnTop.style.color = "#fff";
+enemySelectBtnTop.style.border = "none";
+enemySelectBtnTop.style.borderRadius = "8px";
+enemySelectBtnTop.style.cursor = "pointer";
+topLeftArea.appendChild(enemySelectBtnTop);
+
+var saveCodeBtn = document.createElement("button");
+saveCodeBtn.textContent = "セーブコードを確認する";
+saveCodeBtn.style.padding = "6px 12px";
+saveCodeBtn.style.fontSize = "14px";
+saveCodeBtn.style.background = "#ff9900";
+saveCodeBtn.style.color = "#fff";
+saveCodeBtn.style.border = "none";
+saveCodeBtn.style.borderRadius = "8px";
+saveCodeBtn.style.cursor = "pointer";
+topLeftArea.appendChild(saveCodeBtn);
+
+var loadArea = document.createElement("div");
+loadArea.style.display = "flex";
+loadArea.style.flexDirection = "column";
+loadArea.style.gap = "4px";
+topLeftArea.appendChild(loadArea);
+
+var loadInput = document.createElement("input");
+loadInput.placeholder = "セーブコードを入力";
+loadInput.style.padding = "4px 6px";
+loadInput.style.borderRadius = "6px";
+loadInput.style.border = "1px solid #cc6600";
+loadInput.style.width = "190px";
+loadArea.appendChild(loadInput);
+
+var loadBtn = document.createElement("button");
+loadBtn.textContent = "ロードする";
+loadBtn.style.padding = "6px 12px";
+loadBtn.style.fontSize = "14px";
+loadBtn.style.background = "#ff9900";
+loadBtn.style.color = "#fff";
+loadBtn.style.border = "none";
+loadBtn.style.borderRadius = "8px";
+loadBtn.style.cursor = "pointer";
+loadArea.appendChild(loadBtn);
+
+var topMessage = document.createElement("div");
+topMessage.style.fontSize = "28px";
+topMessage.style.height = "40px";
+topMessage.style.marginBottom = "10px";
+topMessage.style.color = "#ff6600";
+topMessage.style.fontWeight = "bold";
+box.appendChild(topMessage);
+function clearTopMessage() { topMessage.textContent = ""; }
+
+var centerOverlay = document.createElement("div");
+centerOverlay.style.position = "fixed";
+centerOverlay.style.top = "0";
+centerOverlay.style.left = "0";
+centerOverlay.style.width = "100%";
+centerOverlay.style.height = "100%";
+centerOverlay.style.display = "flex";
+centerOverlay.style.justifyContent = "center";
+centerOverlay.style.alignItems = "center";
+centerOverlay.style.pointerEvents = "none";
+centerOverlay.style.zIndex = "9999";
+centerOverlay.style.color = "#ffffff";
+centerOverlay.style.fontSize = "80px";
+centerOverlay.style.fontWeight = "bold";
+centerOverlay.style.textShadow = "0 0 15px rgba(0,0,0,0.7)";
+centerOverlay.textContent = "";
+document.body.appendChild(centerOverlay);
+function showCenterMessage(text, color) {
+  centerOverlay.textContent = text;
+  centerOverlay.style.color = color;
+  centerOverlay.style.opacity = "1";
+  centerOverlay.style.transition = "opacity 0.5s";
+  setTimeout(function () { centerOverlay.style.opacity = "0"; }, 1200);
+}
+
+var battleArea = document.createElement("div");
+battleArea.style.display = "flex";
+battleArea.style.justifyContent = "space-between";
+battleArea.style.marginBottom = "20px";
+box.appendChild(battleArea);
+
+var left = document.createElement("div");
+left.style.width = "40%";
+left.style.textAlign = "center";
+battleArea.appendChild(left);
+
+var right = document.createElement("div");
+right.style.width = "40%";
+right.style.textAlign = "center";
+battleArea.appendChild(right);
+
+var scoreBox = document.createElement("div");
+scoreBox.style.fontSize = "20px";
+scoreBox.style.color = "#cc6600";
+scoreBox.textContent = "スコア：0";
+box.appendChild(scoreBox);
+
+var coinBox = document.createElement("div");
+coinBox.style.fontSize = "20px";
+coinBox.style.color = "#ff6600";
+coinBox.textContent = "ポイント：0";
+box.appendChild(coinBox);
+
+var jp = document.createElement("div");
+jp.style.fontSize = "28px";
+jp.style.marginBottom = "15px";
+jp.style.color = "#cc6600";
+jp.textContent = "ここに日本語が出るよ";
+box.appendChild(jp);
+
+var target = document.createElement("div");
+target.style.fontSize = "26px";
+target.style.marginBottom = "20px";
+target.style.padding = "10px";
+target.style.border = "2px solid #ff9900";
+target.style.borderRadius = "10px";
+target.style.background = "#fff0d9";
+target.style.color = "#cc6600";
+target.style.fontFamily = "monospace";
+target.textContent = "roma-ji";
+box.appendChild(target);
+
+var typed = document.createElement("div");
+typed.style.fontSize = "26px";
+typed.style.minHeight = "40px";
+typed.style.marginBottom = "20px";
+typed.style.color = "#cc6600";
+typed.style.fontFamily = "monospace";
+typed.textContent = "";
+box.appendChild(typed);
+
+var info = document.createElement("div");
+info.style.fontSize = "16px";
+info.style.color = "#cc6600";
+info.textContent = "スペースキーで開始、ESCで試合リセット";
+box.appendChild(info);
+
+var input = document.createElement("input");
+input.style.opacity = "0";
+input.style.position = "absolute";
+document.body.appendChild(input);
+
+var characters = {
+  elf: { id: "elf", name: "エルフ", baseHp: 100, baseAtk: 5, price: 0 },
+  knight: { id: "knight", name: "ソードナイト", baseHp: 130, baseAtk: 4, price: 0 },
+  mage: { id: "mage", name: "ファイアメイジ", baseHp: 90, baseAtk: 7, price: 0 },
+  darkelf: { id: "darkelf", name: "ダークエルフ", baseHp: 80, baseAtk: 8, price: 0 },
+  samurai: { id: "samurai", name: "サムライ", baseHp: 110, baseAtk: 6, price: 0 },
+  godwar: { id: "godwar", name: "神の戦士", baseHp: 200, baseAtk: 15, price: 10000 }
+};
+
+var saveData = {
+  ownedCharacters: ["elf", "knight", "mage", "darkelf", "samurai"],
+  selectedCharacter: "elf",
+  points: 0,
+  score: 0,
+  upgrades: {
+    elf: { hpPlus: 0, atkPlus: 0 },
+    knight: { hpPlus: 0, atkPlus: 0 },
+    mage: { hpPlus: 0, atkPlus: 0 },
+    darkelf: { hpPlus: 0, atkPlus: 0 },
+    samurai: { hpPlus: 0, atkPlus: 0 },
+    godwar: { hpPlus: 0, atkPlus: 0 }
+  }
+};
+
+var enemies = {
+  slime: { id: "slime", name: "シャドウスライム", maxHp: 50, atk: 3, defeated: false },
+  goblin: { id: "goblin", name: "ゴブリンソルジャー", maxHp: 70, atk: 4, defeated: false },
+  skel: { id: "skel", name: "スケルトンナイト", maxHp: 90, atk: 5, defeated: false },
+  wolf: { id: "wolf", name: "ダークウルフ", maxHp: 100, atk: 6, defeated: false },
+  bat: { id: "bat", name: "ファイアバット", maxHp: 80, atk: 5, defeated: false },
+  ghost: { id: "ghost", name: "シャドーゴースト", maxHp: 90, atk: 6, defeated: false },
+  golem: { id: "golem", name: "アーマーゴーレム", maxHp: 130, atk: 7, defeated: false },
+  delf: { id: "delf", name: "ダークエルフ魔導士", maxHp: 110, atk: 8, defeated: false },
+  serpent: { id: "serpent", name: "サーペント", maxHp: 120, atk: 7, defeated: false },
+  mino: { id: "mino", name: "ミノタウロス", maxHp: 140, atk: 9, defeated: false },
+  lich: { id: "lich", name: "リッチ", maxHp: 130, atk: 10, defeated: false },
+  cerb: { id: "cerb", name: "ケルベロス", maxHp: 150, atk: 10, defeated: false },
+  dragon: { id: "dragon", name: "ドラゴン", maxHp: 180, atk: 12, defeated: false },
+  dknight: { id: "dknight", name: "闇の騎士", maxHp: 160, atk: 11, defeated: false },
+  demon: { id: "demon", name: "魔王のしもべ", maxHp: 170, atk: 12, defeated: false },
+  god: { id: "god", name: "光の神", maxHp: 400, atk: 20, defeated: false, isGod: true }
+};
+
+var enemyOrder = [
+  "slime","goblin","skel","wolf","bat","ghost","golem","delf",
+  "serpent","mino","lich","cerb","dragon","dknight","demon"
+];
+
+var cheatUnlocked = false;
+var mamaUsed = false;
+
+var playerHp = 100;
+var playerMaxHp = 100;
+var enemyHp = 100;
+var enemyMaxHp = 100;
+
+var playerNameLabel = document.createElement("div");
+playerNameLabel.style.fontSize = "20px";
+playerNameLabel.style.marginBottom = "5px";
+playerNameLabel.style.color = "#cc6600";
+left.appendChild(playerNameLabel);
+
+var playerHpBar = document.createElement("div");
+playerHpBar.style.width = "100%";
+playerHpBar.style.height = "20px";
+playerHpBar.style.background = "#ddd";
+playerHpBar.style.borderRadius = "10px";
+playerHpBar.style.marginTop = "5px";
+left.appendChild(playerHpBar);
+
+var playerHpFill = document.createElement("div");
+playerHpFill.style.height = "100%";
+playerHpFill.style.width = "100%";
+playerHpFill.style.background = "#66cc66";
+playerHpFill.style.borderRadius = "10px";
+playerHpBar.appendChild(playerHpFill);
+
+var playerHpText = document.createElement("div");
+playerHpText.style.fontSize = "16px";
+playerHpText.style.marginTop = "5px";
+playerHpText.style.color = "#cc6600";
+left.appendChild(playerHpText);
+
+var enemyNameLabel = document.createElement("div");
+enemyNameLabel.style.fontSize = "20px";
+enemyNameLabel.style.marginBottom = "5px";
+enemyNameLabel.style.color = "#cc0000";
+right.appendChild(enemyNameLabel);
+
+var enemyHpBar = document.createElement("div");
+enemyHpBar.style.width = "100%";
+enemyHpBar.style.height = "20px";
+enemyHpBar.style.background = "#ddd";
+enemyHpBar.style.borderRadius = "10px";
+enemyHpBar.style.marginTop = "5px";
+right.appendChild(enemyHpBar);
+
+var enemyHpFill = document.createElement("div");
+enemyHpFill.style.height = "100%";
+enemyHpFill.style.width = "100%";
+enemyHpFill.style.background = "#ff6666";
+enemyHpFill.style.borderRadius = "10px";
+enemyHpBar.appendChild(enemyHpFill);
+
+var enemyHpText = document.createElement("div");
+enemyHpText.style.fontSize = "16px";
+enemyHpText.style.marginTop = "5px";
+enemyHpText.style.color = "#cc0000";
+right.appendChild(enemyHpText);
+
+function getCurrentCharStats() {
+  var base = characters[saveData.selectedCharacter];
+  var up = saveData.upgrades[saveData.selectedCharacter] || { hpPlus: 0, atkPlus: 0 };
+  return {
+    name: base.name,
+    maxHp: base.baseHp + up.hpPlus,
+    atk: base.baseAtk + up.atkPlus
+  };
+}
+
+function updateHpBars() {
+  playerHpFill.style.width = (playerHp / playerMaxHp * 100) + "%";
+  enemyHpFill.style.width = (enemyHp / enemyMaxHp * 100) + "%";
+  playerHpText.textContent = "HP: " + playerHp + " / " + playerMaxHp + (cheatUnlocked ? "（チートON）" : "");
+  enemyHpText.textContent = "HP: " + enemyHp + " / " + enemyMaxHp;
+}
+
+function getSaveCode() {
+  var data = {
+    saveData: saveData,
+    enemiesDefeated: {}
+  };
+  Object.keys(enemies).forEach(function (id) {
+    data.enemiesDefeated[id] = !!enemies[id].defeated;
+  });
+  var json = JSON.stringify(data);
+  return btoa(unescape(encodeURIComponent(json)));
+}
+
+function loadFromCode(code) {
+  var json = decodeURIComponent(escape(atob(code)));
+  var data = JSON.parse(json);
+  if (!data || !data.saveData) throw new Error("invalid");
+  saveData = data.saveData;
+  if (data.enemiesDefeated) {
+    Object.keys(enemies).forEach(function (id) {
+      if (data.enemiesDefeated.hasOwnProperty(id)) {
+        enemies[id].defeated = !!data.enemiesDefeated[id];
+      }
+    });
+  }
+  var s = getCurrentCharStats();
+  playerMaxHp = s.maxHp;
+  playerHp = playerMaxHp;
+  playerNameLabel.textContent = "プレイヤー：" + s.name + "（ATK " + s.atk + "）";
+  coinBox.textContent = "ポイント：" + saveData.points;
+  scoreBox.textContent = "スコア：" + saveData.score;
+  updateHpBars();
+  renderCharSelect();
+  renderEnemySelect();
+  info.textContent = "セーブデータをロードしたよ";
+}
+
+saveCodeBtn.onclick = function () {
+  try {
+    var code = getSaveCode();
+    window.prompt("セーブコードだよ。コピーしてね。", code);
+  } catch (e) {
+    info.textContent = "セーブコードの作成に失敗したよ";
+  }
+};
+
+loadBtn.onclick = function () {
+  var code = loadInput.value.trim();
+  if (!code) {
+    info.textContent = "セーブコードを入力してね";
+    return;
+  }
+  try {
+    loadFromCode(code);
+  } catch (e) {
+    info.textContent = "セーブコードが正しくないよ";
+  }
+};
+
+var charSelect = document.createElement("div");
+charSelect.style.position = "fixed";
+charSelect.style.top = "0";
+charSelect.style.left = "0";
+charSelect.style.width = "100%";
+charSelect.style.height = "100%";
+charSelect.style.background = "rgba(255,240,200,0.95)";
+charSelect.style.display = "flex";
+charSelect.style.flexDirection = "column";
+charSelect.style.justifyContent = "center";
+charSelect.style.alignItems = "center";
+document.body.appendChild(charSelect);
+
+var charTitle = document.createElement("div");
+charTitle.textContent = "キャラを選んでね";
+charTitle.style.fontSize = "36px";
+charTitle.style.marginBottom = "20px";
+charTitle.style.color = "#cc6600";
+charSelect.appendChild(charTitle);
+
+var charButtons = document.createElement("div");
+charButtons.style.display = "flex";
+charButtons.style.flexDirection = "column";
+charButtons.style.alignItems = "center";
+charSelect.appendChild(charButtons);
+
+function applyCharacterStats() {
+  var s = getCurrentCharStats();
+  playerMaxHp = s.maxHp;
+  playerHp = playerMaxHp;
+  playerNameLabel.textContent = "プレイヤー：" + s.name + "（ATK " + s.atk + "）";
+  updateHpBars();
+}
+
+function renderCharSelect() {
+  charButtons.innerHTML = "";
+  saveData.ownedCharacters.forEach(function (id) {
+    var base = characters[id];
+    var up = saveData.upgrades[id] || { hpPlus: 0, atkPlus: 0 };
+    var btn = document.createElement("button");
+    btn.textContent =
+      base.name +
+      "（HP" + (base.baseHp + up.hpPlus) +
+      " / ATK" + (base.baseAtk + up.atkPlus) + "）";
+    btn.style.margin = "8px";
+    btn.style.padding = "12px 25px";
+    btn.style.fontSize = "22px";
+    btn.style.background = "#ff9900";
+    btn.style.color = "#fff";
+    btn.style.border = "none";
+    btn.style.borderRadius = "10px";
+    btn.style.cursor = "pointer";
+    btn.onclick = function () {
+      saveData.selectedCharacter = id;
+      applyCharacterStats();
+      charSelect.style.display = "none";
+      info.textContent = "選択中キャラ：" + base.name;
+      input.focus();
+    };
+    charButtons.appendChild(btn);
+  });
+}
+renderCharSelect();
+
+var changeCharBtn = document.createElement("button");
+changeCharBtn.textContent = "キャラ変更";
+changeCharBtn.style.marginTop = "10px";
+changeCharBtn.style.padding = "8px 16px";
+changeCharBtn.style.fontSize = "16px";
+changeCharBtn.style.background = "#ff9900";
+changeCharBtn.style.color = "#fff";
+changeCharBtn.style.border = "none";
+changeCharBtn.style.borderRadius = "10px";
+changeCharBtn.style.cursor = "pointer";
+box.appendChild(changeCharBtn);
+changeCharBtn.onclick = function () {
+  renderCharSelect();
+  charSelect.style.display = "flex";
+};
+
+var wordsShort = [
+  { jp: "りんご", roma: "ringo" },
+  { jp: "みかん", roma: "mikan" },
+  { jp: "ねこ", roma: "neko" },
+  { jp: "いぬ", roma: "inu" },
+  { jp: "すいか", roma: "suika" },
+  { jp: "けいた", roma: "keita" }
+];
+var wordsMid = [
+  { jp: "たんじょうび", roma: "tanjoubi" },
+  { jp: "きょうしつ", roma: "kyoushitsu" },
+  { jp: "でんしゃごっこ", roma: "denshagokko" },
+  { jp: "こうえん", roma: "kouen" }
+];
+var wordsLong = [
+  { jp: "しょうがっこう", roma: "shougakkou" },
+  { jp: "すいぞくかん", roma: "suizokukan" },
+  { jp: "けいたのだいぼうけん", roma: "keitanodaibouken" }
+];
+
+var solvedCount = 0;
+var lastWords = [];
+var currentWord = null;
+var currentRoma = "";
+var index = 0;
+var gameStarted = false;
+
+function pickWordList() {
+  if (solvedCount < 10) return wordsShort;
+  if (solvedCount < 25) return wordsShort.concat(wordsMid);
+  return wordsShort.concat(wordsMid).concat(wordsLong);
+}
+function pickNewWord() {
+  var pool = pickWordList();
+  var candidate = null;
+  var tries = 0;
+  do {
+    candidate = pool[Math.floor(Math.random() * pool.length)];
+    tries++;
+  } while (lastWords.indexOf(candidate.jp) !== -1 && tries < 20);
+  return candidate;
+}
+function newText() {
+  var w = pickNewWord();
+  currentWord = w;
+  currentRoma = w.roma;
+  index = 0;
+  jp.textContent = w.jp;
+  target.textContent = w.roma;
+  typed.textContent = "";
+  info.textContent = "ローマ字で入力してね（スペースで開始）";
+  lastWords.push(w.jp);
+  if (lastWords.length > 5) lastWords.shift();
+}
+
+var enemySelect = document.createElement("div");
+enemySelect.style.position = "fixed";
+enemySelect.style.top = "0";
+enemySelect.style.left = "0";
+enemySelect.style.width = "100%";
+enemySelect.style.height = "100%";
+enemySelect.style.background = "rgba(0,0,0,0.6)";
+enemySelect.style.display = "flex";
+enemySelect.style.flexDirection = "column";
+enemySelect.style.justifyContent = "center";
+enemySelect.style.alignItems = "center";
+document.body.appendChild(enemySelect);
+
+var enemyTitle = document.createElement("div");
+enemyTitle.textContent = "戦う敵を選んでね";
+enemyTitle.style.fontSize = "32px";
+enemyTitle.style.marginBottom = "20px";
+enemyTitle.style.color = "#ffffff";
+enemySelect.appendChild(enemyTitle);
+
+var enemyButtons = document.createElement("div");
+enemyButtons.style.display = "flex";
+enemyButtons.style.flexWrap = "wrap";
+enemyButtons.style.width = "80%";
+enemyButtons.style.justifyContent = "center";
+enemySelect.appendChild(enemyButtons);
+
+var currentEnemyId = null;
+function allNormalEnemiesDefeated() {
+  return enemyOrder.every(function (id) { return enemies[id].defeated; });
+}
+function renderEnemySelect() {
+  enemyButtons.innerHTML = "";
+  Object.keys(enemies).forEach(function (id) {
+    var e = enemies[id];
+    if (e.isGod && !allNormalEnemiesDefeated()) return;
+    var btn = document.createElement("button");
+    btn.textContent =
+      e.name +
+      "（HP" + e.maxHp +
+      " / ATK" + e.atk +
+      (e.isGod ? " / 神" : "") + "）" +
+      (e.defeated ? "【撃破済み】" : "");
+    btn.style.margin = "8px";
+    btn.style.padding = "10px 18px";
+    btn.style.fontSize = "18px";
+    btn.style.background = e.isGod ? "#ffd700" : "#ff9900";
+    btn.style.color = "#fff";
+    btn.style.border = "none";
+    btn.style.borderRadius = "10px";
+    btn.style.cursor = "pointer";
+    if (e.defeated && !e.isGod) {
+      btn.style.opacity = "0.5";
+    }
+    btn.onclick = function () {
+      currentEnemyId = id;
+      startBattleWithEnemy(id);
+      enemySelect.style.display = "none";
+    };
+    enemyButtons.appendChild(btn);
+  });
+}
+enemySelectBtnTop.onclick = function () {
+  gameStarted = false;
+  enemySelect.style.display = "flex";
+  renderEnemySelect();
+  clearTopMessage();
+};
+
+function startBattleWithEnemy(id) {
+  var e = enemies[id];
+  enemyNameLabel.textContent = "敵：" + e.name;
+  enemyMaxHp = e.maxHp;
+  enemyHp = enemyMaxHp;
+  var s = getCurrentCharStats();
+  playerMaxHp = s.maxHp;
+  playerHp = playerMaxHp;
+  playerNameLabel.textContent = "プレイヤー：" + s.name + "（ATK " + s.atk + "）";
+  updateHpBars();
+  newText();
+  typed.textContent = "";
+  gameStarted = false;
+  info.textContent = "スペースキーで開始！";
+  clearTopMessage();
+}
+function resetMatch() {
+  if (!currentEnemyId) {
+    enemySelect.style.display = "flex";
+    renderEnemySelect();
+    return;
+  }
+  startBattleWithEnemy(currentEnemyId);
+  info.textContent = "試合をリセットしたよ（スペースで再開）";
+}
+
+applyCharacterStats();
+updateHpBars();
+newText();
+enemySelect.style.display = "flex";
+renderEnemySelect();
+
+setInterval(function () {
+  if (!gameStarted) return;
+  if (playerHp <= 0 || enemyHp <= 0) return;
+  if (!currentEnemyId) return;
+  var e = enemies[currentEnemyId];
+  playerHp -= e.atk;
+  if (playerHp < 0) playerHp = 0;
+  updateHpBars();
+  if (playerHp <= 0) {
+    info.textContent = "まけた… ESCでやりなおそう";
+    gameStarted = false;
+    showCenterMessage("まけ", "#ff3333");
+  }
+}, 1500);
+
+function showNormalCongrats() {
+  topMessage.textContent = "ナイス！";
+  setTimeout(function () {
+    topMessage.textContent = "グッド！";
+    setTimeout(function () {
+      topMessage.textContent = "クリア！";
+      setTimeout(clearTopMessage, 800);
+    }, 600);
+  }, 600);
+}
+
+function handleWordClear() {
+  showNormalCongrats();
+  var s = getCurrentCharStats();
+  enemyHp -= s.atk;
+  if (enemyHp < 0) enemyHp = 0;
+  updateHpBars();
+  solvedCount++;
+  if (enemyHp <= 0) {
+    var e = enemies[currentEnemyId];
+    if (!e.defeated) {
+      e.defeated = true;
+      info.textContent = e.name + " をたおした！";
+    } else {
+      info.textContent = e.name + " をもう一度たおした！";
+    }
+    saveData.points += e.isGod ? 1000 : 100;
+    coinBox.textContent = "ポイント：" + saveData.points;
+    showCenterMessage("WIN", "#33cc33");
+    if (e.isGod) {
+      info.textContent = "光の神をたおした！ゲームクリア！！";
+      gameStarted = false;
+      return;
+    }
+    setTimeout(function () {
+      enemySelect.style.display = "flex";
+      renderEnemySelect();
+    }, 700);
+  } else {
+    setTimeout(newText, 300);
+  }
+}
+
+input.addEventListener("input", function () {
+  if (!gameStarted) return;
+  if (!currentEnemyId) return;
+  var k = input.value;
+  input.value = "";
+  if (k.length !== 1) return;
+  if (k === currentRoma[index]) {
+    saveData.points++;
+    saveData.score++;
+    coinBox.textContent = "ポイント：" + saveData.points;
+    scoreBox.textContent = "スコア：" + saveData.score;
+    index++;
+    var done = currentRoma.slice(0, index);
+    var rest = currentRoma.slice(index);
+    typed.innerHTML =
+      "<span style='color:#ff6600;'>" + done + "</span>" +
+      "<span style='color:#cc6600;'>" + rest + "</span>";
+  }
+  if (index >= currentRoma.length) {
+    handleWordClear();
+  }
+});
+
+var shopBtn = document.createElement("button");
+shopBtn.textContent = "ショップ";
+shopBtn.style.marginTop = "20px";
+shopBtn.style.padding = "10px 20px";
+shopBtn.style.fontSize = "20px";
+shopBtn.style.background = "#ff9900";
+shopBtn.style.color = "#fff";
+shopBtn.style.border = "none";
+shopBtn.style.borderRadius = "10px";
+shopBtn.style.cursor = "pointer";
+box.appendChild(shopBtn);
+
+var shopScreen = document.createElement("div");
+shopScreen.style.position = "fixed";
+shopScreen.style.top = "0";
+shopScreen.style.left = "0";
+shopScreen.style.width = "100%";
+shopScreen.style.height = "100%";
+shopScreen.style.background = "rgba(255,240,200,0.95)";
+shopScreen.style.display = "none";
+shopScreen.style.flexDirection = "column";
+shopScreen.style.justifyContent = "center";
+shopScreen.style.alignItems = "center";
+document.body.appendChild(shopScreen);
+
+var shopTitle = document.createElement("div");
+shopTitle.textContent = "ショップ";
+shopTitle.style.fontSize = "36px";
+shopTitle.style.marginBottom = "20px";
+shopTitle.style.color = "#cc6600";
+shopScreen.appendChild(shopTitle);
+
+var shopInfo = document.createElement("div");
+shopInfo.style.fontSize = "20px";
+shopInfo.style.marginBottom = "10px";
+shopInfo.style.color = "#cc6600";
+shopScreen.appendChild(shopInfo);
+function updateShopInfo() {
+  shopInfo.textContent =
+    "所持ポイント：" + saveData.points +
+    "　/　現在キャラ：" + getCurrentCharStats().name +
+    (cheatUnlocked ? "　/　チート：ON" : "　/　チート：OFF");
+}
+updateShopInfo();
+
+var buyGodWarBtn = document.createElement("button");
+buyGodWarBtn.textContent = "最強キャラ「神の戦士」を買う（10000ポイント）";
+buyGodWarBtn.style.padding = "12px 25px";
+buyGodWarBtn.style.fontSize = "22px";
+buyGodWarBtn.style.background = "#ff6600";
+buyGodWarBtn.style.color = "#fff";
+buyGodWarBtn.style.border = "none";
+buyGodWarBtn.style.borderRadius = "10px";
+buyGodWarBtn.style.cursor = "pointer";
+shopScreen.appendChild(buyGodWarBtn);
+
+var upTitle = document.createElement("div");
+upTitle.textContent = "パワーアップ（今選んでいるキャラだけ強くなる）";
+upTitle.style.fontSize = "22px";
+upTitle.style.marginTop = "25px";
+upTitle.style.marginBottom = "10px";
+upTitle.style.color = "#cc6600";
+shopScreen.appendChild(upTitle);
+
+var hpUpBtn = document.createElement("button");
+hpUpBtn.textContent = "HPを +10 する（200ポイント）";
+hpUpBtn.style.padding = "10px 20px";
+hpUpBtn.style.fontSize = "20px";
+hpUpBtn.style.background = "#66cc66";
+hpUpBtn.style.color = "#fff";
+hpUpBtn.style.border = "none";
+hpUpBtn.style.borderRadius = "10px";
+hpUpBtn.style.cursor = "pointer";
+shopScreen.appendChild(hpUpBtn);
+
+var atkUpBtn = document.createElement("button");
+atkUpBtn.textContent = "攻撃力を +1 する（300ポイント）";
+atkUpBtn.style.padding = "10px 20px";
+atkUpBtn.style.fontSize = "20px";
+atkUpBtn.style.background = "#ff6666";
+atkUpBtn.style.color = "#fff";
+atkUpBtn.style.border = "none";
+atkUpBtn.style.borderRadius = "10px";
+atkUpBtn.style.cursor = "pointer";
+atkUpBtn.style.marginTop = "10px";
+shopScreen.appendChild(atkUpBtn);
+
+var cheatTitle = document.createElement("div");
+cheatTitle.textContent = "チート暗号入力（正解でShiftチートやボーナス）";
+cheatTitle.style.fontSize = "22px";
+cheatTitle.style.marginTop = "25px";
+cheatTitle.style.marginBottom = "5px";
+cheatTitle.style.color = "#cc6600";
+shopScreen.appendChild(cheatTitle);
+
+var cheatInput = document.createElement("input");
+cheatInput.type = "text";
+cheatInput.placeholder = "ここに暗号を入力";
+cheatInput.style.fontSize = "20px";
+cheatInput.style.padding = "5px 10px";
+cheatInput.style.borderRadius = "8px";
+cheatInput.style.border = "1px solid #cc6600";
+cheatInput.style.width = "260px";
+shopScreen.appendChild(cheatInput);
+
+var cheatBtn = document.createElement("button");
+cheatBtn.textContent = "暗号を送信";
+cheatBtn.style.marginTop = "8px";
+cheatBtn.style.padding = "8px 16px";
+cheatBtn.style.fontSize = "18px";
+cheatBtn.style.background = "#ff9900";
+cheatBtn.style.color = "#fff";
+cheatBtn.style.border = "none";
+cheatBtn.style.borderRadius = "8px";
+cheatBtn.style.cursor = "pointer";
+shopScreen.appendChild(cheatBtn);
+
+var shopClose = document.createElement("button");
+shopClose.textContent = "閉じる";
+shopClose.style.marginTop = "25px";
+shopClose.style.padding = "10px 20px";
+shopClose.style.fontSize = "20px";
+shopClose.style.background = "#ff9900";
+shopClose.style.color = "#fff";
+shopClose.style.border = "none";
+shopClose.style.borderRadius = "10px";
+shopClose.style.cursor = "pointer";
+shopScreen.appendChild(shopClose);
+
+shopBtn.onclick = function () {
+  updateShopInfo();
+  cheatInput.value = "";
+  shopScreen.style.display = "flex";
+};
+shopClose.onclick = function () {
+  shopScreen.style.display = "none";
+};
+
+buyGodWarBtn.onclick = function () {
+  var c = characters.godwar;
+  if (saveData.ownedCharacters.indexOf("godwar") !== -1) {
+    info.textContent = "もう神の戦士は持っているよ";
+    return;
+  }
+  if (saveData.points >= c.price) {
+    saveData.points -= c.price;
+    coinBox.textContent = "ポイント：" + saveData.points;
+    updateShopInfo();
+    saveData.ownedCharacters.push("godwar");
+    renderCharSelect();
+    info.textContent = "最強キャラ「神の戦士」を手に入れた！キャラ変更から選べるよ";
+  } else {
+    info.textContent = "ポイントが足りないよ";
+  }
+};
+
+hpUpBtn.onclick = function () {
+  var id = saveData.selectedCharacter;
+  if (saveData.points >= 200) {
+    saveData.points -= 200;
+    saveData.upgrades[id].hpPlus += 10;
+    coinBox.textContent = "ポイント：" + saveData.points;
+    updateShopInfo();
+    info.textContent = getCurrentCharStats().name + " のHPが10ふえた！";
+    applyCharacterStats();
+  } else {
+    info.textContent = "ポイントが足りないよ（HPアップ）";
+  }
+};
+
+atkUpBtn.onclick = function () {
+  var id = saveData.selectedCharacter;
+  if (saveData.points >= 300) {
+    saveData.points -= 300;
+    saveData.upgrades[id].atkPlus += 1;
+    coinBox.textContent = "ポイント：" + saveData.points;
+    updateShopInfo();
+    info.textContent = getCurrentCharStats().name + " の攻撃力が1ふえた！";
+    applyCharacterStats();
+  } else {
+    info.textContent = "ポイントが足りないよ（攻撃アップ）";
+  }
+};
+
+cheatBtn.onclick = function () {
+  var code = cheatInput.value.trim();
+
+  if (code === "ウータン便器便器") {
+    if (!cheatUnlocked) {
+      cheatUnlocked = true;
+      updateShopInfo();
+      topMessage.textContent = "おめでとう チート解禁！";
+      setTimeout(clearTopMessage, 2000);
+    } else {
+      info.textContent = "もうチートは解禁されているよ";
+    }
+    return;
+  }
+
+  if (code === "ママ") {
+    if (!mamaUsed) {
+      mamaUsed = true;
+      saveData.points += 9999999;
+      coinBox.textContent = "ポイント：" + saveData.points;
+      updateShopInfo();
+      topMessage.textContent = "ままに感謝";
+      setTimeout(clearTopMessage, 2000);
+    } else {
+      info.textContent = "この暗号はもう使えないよ";
+    }
+    return;
+  }
+
+  info.textContent = "暗号がちがうよ…";
+};
+
+var keyState = { q: false, p: false };
+
+window.addEventListener("keydown", function(e) {
+  if (e.key === "q") keyState.q = true;
+  if (e.key === "p") keyState.p = true;
+
+  if (keyState.q && keyState.p && !cheatUnlocked) {
+    cheatUnlocked = true;
+    updateShopInfo();
+    topMessage.textContent = "チート解禁！（Shiftキーで自動入力）";
+    setTimeout(clearTopMessage, 2000);
+  }
+});
+
+window.addEventListener("keyup", function(e) {
+  if (e.key === "q") keyState.q = false;
+  if (e.key === "p") keyState.p = false;
+});
+
+window.addEventListener("keydown", function (e) {
+  if (e.code === "Space") {
+    if (!currentEnemyId) {
+      enemySelect.style.display = "flex";
+      renderEnemySelect();
+      return;
+    }
+    gameStarted = true;
+    info.textContent = "バトル開始！ローマ字を打とう！";
+    input.focus();
+  }
+  if (e.code === "Escape") {
+    resetMatch();
+  }
+
+  if (e.key === "Shift" && cheatUnlocked && gameStarted && currentRoma && index < currentRoma.length) {
+    index = currentRoma.length;
+    typed.innerHTML =
+      "<span style='color:#ff6600;'>" + currentRoma + "</span><span style='color:#cc6600;'></span>";
+    handleWordClear();
+  }
+});
+
+</script>
+</body>
+</html>
